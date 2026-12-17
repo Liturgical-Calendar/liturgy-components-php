@@ -2,6 +2,7 @@
 
 namespace LiturgicalCalendar\Components;
 
+use LiturgicalCalendar\Components\Http\ApiKeyHttpClient;
 use LiturgicalCalendar\Components\Http\HttpClientInterface;
 use LiturgicalCalendar\Components\Http\HttpClientFactory;
 use LiturgicalCalendar\Components\Metadata\MetadataProvider;
@@ -29,6 +30,12 @@ use Psr\Log\NullLogger;
  *     'logger' => $logger,
  *     'cacheTtl' => ApiClient::DEFAULT_CACHE_TTL  // Or custom value
  * ]);
+ *
+ *
+ * // Required by the API from v6: a secret project key, sent as `X-Api-Key`.
+ * // SERVER-SIDE ONLY: never print the key into a page or a log.
+ * // If omitted, the LITCAL_API_KEY environment variable is used.
+ * $apiClient = ApiClient::getInstance(['apiKey' => getenv('LITCAL_API_KEY') ?: null]);
  *
  * // Use factory methods for API requests (recommended)
  * $calendar = $apiClient->calendar()->nation('IT')->year(2024)->get();
@@ -61,6 +68,23 @@ class ApiClient
         return self::DEFAULT_API_URL;
     }
 
+    /**
+     * The project key to send when a caller configures none.
+     *
+     * Reads the `LITCAL_API_KEY` environment variable. The key is secret and
+     * server-side only: never print it into a page.
+     *
+     * @return string|null The key, or null when unset or blank.
+     */
+    public static function defaultApiKey(): ?string
+    {
+        $configured = getenv('LITCAL_API_KEY');
+        if (is_string($configured) && '' !== trim($configured)) {
+            return trim($configured);
+        }
+        return null;
+    }
+
     /** @var self|null Singleton instance */
     private static ?self $instance = null;
 
@@ -87,7 +111,8 @@ class ApiClient
         ?HttpClientInterface $httpClient,
         ?CacheInterface $cache,
         ?LoggerInterface $logger,
-        int $cacheTtl
+        int $cacheTtl,
+        ?string $apiKey = null
     ) {
         $this->apiUrl   = rtrim($apiUrl, '/');
         $this->cache    = $cache;
@@ -114,6 +139,11 @@ class ApiClient
                 cacheTtl: $this->cacheTtl
             );
         }
+
+        // Outermost layer, so inner decorators (cache keys, retry logs) never see the key
+        if (is_string($apiKey) && '' !== $apiKey) {
+            $this->httpClient = new ApiKeyHttpClient($this->httpClient, $apiKey);
+        }
     }
 
     /**
@@ -127,8 +157,12 @@ class ApiClient
      *     httpClient?: HttpClientInterface|null,
      *     cache?: CacheInterface|null,
      *     logger?: LoggerInterface|null,
-     *     cacheTtl?: int
-     * } $config Configuration array
+     *     cacheTtl?: int,
+     *     apiKey?: string|null
+     * } $config Configuration array. `apiKey` is the secret project key sent as the
+     *     `X-Api-Key` header on every request (required by the API from v6); it defaults
+     *     to the `LITCAL_API_KEY` environment variable, and an empty string or null
+     *     sends none. Server-side only: never print it into a page.
      * @return self
      */
     public static function getInstance(array $config = []): self
@@ -139,7 +173,8 @@ class ApiClient
                 httpClient: $config['httpClient'] ?? null,
                 cache: $config['cache'] ?? null,
                 logger: $config['logger'] ?? null,
-                cacheTtl: $config['cacheTtl'] ?? self::DEFAULT_CACHE_TTL
+                cacheTtl: $config['cacheTtl'] ?? self::DEFAULT_CACHE_TTL,
+                apiKey: array_key_exists('apiKey', $config) ? $config['apiKey'] : self::defaultApiKey()
             );
         }
 

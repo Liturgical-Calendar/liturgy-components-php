@@ -60,6 +60,22 @@ $webCalendar = new WebCalendar($calendarData);
 echo $webCalendar->buildTable();
 ```
 
+### Authenticating with a project key
+
+From API v6 every request must carry a project key, which you get from the developer dashboard. Pass it as `apiKey`
+(or set the `LITCAL_API_KEY` environment variable, which is used when the option is absent) and the library sends it
+as the `X-Api-Key` header on every request, including metadata requests:
+
+```php
+$apiClient = ApiClient::getInstance([
+    'apiKey' => getenv('LITCAL_API_KEY') ?: null,
+]);
+```
+
+The key is a secret. Use it **server-side only**: never print it into a page, a log or an error message, and never
+commit it. An empty string or `null` sends no header. It is added as the outermost HTTP layer, so it is never part
+of a cache key.
+
 ### Building Interactive Forms
 
 ```php
