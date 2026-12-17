@@ -224,4 +224,44 @@ final class ApiClientApiKeyTest extends TestCase
         // And the wrapped client still received the header.
         $this->assertSame(self::SECRET, $this->seenHeaders[0]['X-Api-Key']);
     }
+
+    /**
+     * With argument capture on, an exception thrown from inside ApiClient (here the
+     * custom-client-plus-cache warning, turned into an exception by an error handler)
+     * must not expose the key in the arguments of the ApiClient frames.
+     */
+    public function testKeyStaysOutOfExceptionTraceArguments(): void
+    {
+        $previousIni = ini_set('zend.exception_ignore_args', '0');
+        $this->assertNotFalse($previousIni, 'zend.exception_ignore_args must be settable at runtime');
+        set_error_handler(static function (int $errno, string $message): bool {
+            throw new \ErrorException($message, 0, $errno);
+        }, E_USER_WARNING);
+
+        $caught = null;
+        try {
+            ApiClient::getInstance([
+                'apiUrl'     => 'https://t.test',
+                'httpClient' => $this->fake(),
+                'cache'      => new ArrayCache(),
+                'apiKey'     => self::SECRET,
+            ]);
+        } catch (\ErrorException $e) {
+            $caught = $e;
+        } finally {
+            restore_error_handler();
+            ini_set('zend.exception_ignore_args', $previousIni);
+        }
+
+        $this->assertInstanceOf(\ErrorException::class, $caught);
+        $frames = array_filter(
+            $caught->getTrace(),
+            static fn (array $frame): bool => ( $frame['class'] ?? null ) === ApiClient::class
+        );
+        $this->assertNotEmpty($frames, 'the trace should include ApiClient frames');
+        foreach ($frames as $frame) {
+            $this->assertArrayHasKey('args', $frame, 'argument capture should be on for this test');
+        }
+        $this->assertStringNotContainsString(self::SECRET, print_r(array_column($frames, 'args'), true));
+    }
 }

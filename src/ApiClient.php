@@ -112,6 +112,7 @@ class ApiClient
         ?CacheInterface $cache,
         ?LoggerInterface $logger,
         int $cacheTtl,
+        #[\SensitiveParameter]
         ?string $apiKey = null
     ) {
         $this->apiUrl   = rtrim($apiUrl, '/');
@@ -166,7 +167,7 @@ class ApiClient
      *     sends none. Server-side only: never print it into a page.
      * @return self
      */
-    public static function getInstance(array $config = []): self
+    public static function getInstance(#[\SensitiveParameter] array $config = []): self
     {
         if (self::$instance === null) {
             self::$instance = new self(
