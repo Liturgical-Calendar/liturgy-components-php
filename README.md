@@ -73,8 +73,9 @@ $apiClient = ApiClient::getInstance([
 ```
 
 The key is a secret. Use it **server-side only**: never print it into a page, a log or an error message, and never
-commit it. An empty string or `null` sends no header. It is added as the outermost HTTP layer, so it is never part
-of a cache key.
+commit it. An empty string or `null` sends no header. It is added as the outermost HTTP layer, so it also wraps a caller-supplied `httpClient`.
+Inner layers receive the header; the bundled `CachingHttpClient` keeps it out of cache keys and `LoggingHttpClient`
+redacts it, and a custom cache or logging layer must do the same.
 
 ### Building Interactive Forms
 

@@ -13,9 +13,11 @@ use Psr\Http\Message\ResponseInterface;
  * a log line or an error message. A header a caller sets explicitly
  * (`X-Api-Key`, any capitalisation) is left alone.
  *
- * Wrap this as the OUTERMOST layer so inner decorators (cache, retry, circuit
- * breaker) are unaware of the key; `CachingHttpClient` only keys on the URL,
- * `Accept` and `Accept-Language`, so the key never reaches the cache.
+ * Wrap this as the OUTERMOST layer so that it also wraps a caller-supplied
+ * `httpClient`. Every inner layer still receives the `X-Api-Key` header. The key
+ * stays out of caches and logs only because the bundled `CachingHttpClient` keys
+ * on just the URL, `Accept` and `Accept-Language` (hashed), and `LoggingHttpClient`
+ * redacts `x-api-key`; a custom cache or logging layer must do the same.
  */
 final class ApiKeyHttpClient implements HttpClientInterface
 {

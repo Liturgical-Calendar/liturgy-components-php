@@ -47,7 +47,9 @@ against 4.2 needs no changes.
 
 The API requires a project key from v6. Pass `'apiKey' => '...'` (or set `LITCAL_API_KEY`) and every request,
 metadata included, carries it as the `X-Api-Key` header. The key is wrapped around the client as the outermost
-layer, so it never enters a cache key. It is secret: server-side only, never printed into a page. The default API
+layer, so it also wraps a caller-supplied `httpClient`. Inner layers receive the header; the bundled
+`CachingHttpClient` keeps it out of cache keys and `LoggingHttpClient` redacts it, and a custom cache or logging layer
+must do the same. It is secret: server-side only, never printed into a page. The default API
 address is unchanged.
 
 ---

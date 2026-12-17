@@ -140,7 +140,8 @@ class ApiClient
             );
         }
 
-        // Outermost layer, so inner decorators (cache keys, retry logs) never see the key
+        // Outermost layer, so it also wraps a caller-supplied httpClient. Inner layers do receive the header;
+        // the bundled cache keys and logger leave it out (see ApiKeyHttpClient)
         if (is_string($apiKey) && '' !== $apiKey) {
             $this->httpClient = new ApiKeyHttpClient($this->httpClient, $apiKey);
         }
