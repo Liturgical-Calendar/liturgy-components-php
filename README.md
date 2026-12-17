@@ -77,6 +77,13 @@ commit it. An empty string or `null` sends no header. It is added as the outermo
 Inner layers receive the header; the bundled `CachingHttpClient` keeps it out of cache keys and `LoggingHttpClient`
 redacts it, and a custom cache or logging layer must do the same.
 
+Send the key over `https://` to any API reached across a network. The library does not refuse `http://`, because a
+server often reaches its own API over plain HTTP on the same machine or a private network (loopback, a Docker network,
+a reverse proxy), where nothing in between can read it; an `http://` address across the internet would expose the key.
+
+The bundled native transport never forwards the key, `Authorization` or cookies to a redirect on another origin. If you
+install a PSR-18 client of your own that follows redirects, make sure it drops `X-Api-Key` when the origin changes.
+
 ### Building Interactive Forms
 
 ```php
