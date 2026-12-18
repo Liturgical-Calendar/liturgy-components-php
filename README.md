@@ -60,6 +60,30 @@ $webCalendar = new WebCalendar($calendarData);
 echo $webCalendar->buildTable();
 ```
 
+### Authenticating with a project key
+
+From API v6 every request must carry a project key, which you get from the developer dashboard. Pass it as `apiKey`
+(or set the `LITCAL_API_KEY` environment variable, which is used when the option is absent) and the library sends it
+as the `X-Api-Key` header on every request, including metadata requests:
+
+```php
+$apiClient = ApiClient::getInstance([
+    'apiKey' => getenv('LITCAL_API_KEY') ?: null,
+]);
+```
+
+The key is a secret. Use it **server-side only**: never print it into a page, a log or an error message, and never
+commit it. An empty string or `null` sends no header. It is added as the outermost HTTP layer, so it also wraps a caller-supplied `httpClient`.
+Inner layers receive the header; the bundled `CachingHttpClient` keeps it out of cache keys and `LoggingHttpClient`
+redacts it, and a custom cache or logging layer must do the same.
+
+Send the key over `https://` to any API reached across a network. The library does not refuse `http://`, because a
+server often reaches its own API over plain HTTP on the same machine or a private network (loopback, a Docker network,
+a reverse proxy), where nothing in between can read it; an `http://` address across the internet would expose the key.
+
+The bundled native transport never forwards the key, `Authorization` or cookies to a redirect on another origin. If you
+install a PSR-18 client of your own that follows redirects, make sure it drops `X-Api-Key` when the origin changes.
+
 ### Building Interactive Forms
 
 ```php

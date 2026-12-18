@@ -5,6 +5,7 @@ This guide helps you upgrade to use the new PSR-compliant HTTP client features i
 ## Table of Contents
 
 - [Overview](#overview)
+- [What's new in v4.3.0](#whats-new-in-v430)
 - [What's new in v4.2.0](#whats-new-in-v420)
 - [What's new in v4.1.0](#whats-new-in-v410)
 - [Breaking Changes](#breaking-changes)
@@ -33,8 +34,23 @@ The library now implements **PSR-7** (HTTP Messages), **PSR-17** (HTTP Factories
 
 **Good News:** Up to and including 3.x, all changes were **100% backward compatible** — existing code
 continued to work without modification. **v4.0.0 is the first release that changes rendered output**; see
-[Breaking Changes](#breaking-changes) below. For v4.1.0 and v4.2.0, which are additive and corrective, see
-[What's new in v4.2.0](#whats-new-in-v420) and [What's new in v4.1.0](#whats-new-in-v410).
+[Breaking Changes](#breaking-changes) below. For v4.1.0 to v4.3.0, which are additive and corrective, see
+[What's new in v4.3.0](#whats-new-in-v430), [What's new in v4.2.0](#whats-new-in-v420) and [What's new in v4.1.0](#whats-new-in-v410).
+
+---
+
+## What's new in v4.3.0
+
+Additive. `ApiClient::getInstance()` accepts a new `apiKey` option, `ApiClient::defaultApiKey()` reads the
+`LITCAL_API_KEY` environment variable, and a new `Http\ApiKeyHttpClient` decorator does the sending. Code written
+against 4.2 needs no changes.
+
+The API requires a project key from v6. Pass `'apiKey' => '...'` (or set `LITCAL_API_KEY`) and every request,
+metadata included, carries it as the `X-Api-Key` header. The key is wrapped around the client as the outermost
+layer, so it also wraps a caller-supplied `httpClient`. Inner layers receive the header; the bundled
+`CachingHttpClient` keeps it out of cache keys and `LoggingHttpClient` redacts it, and a custom cache or logging layer
+must do the same. It is secret: server-side only, never printed into a page. The default API
+address is unchanged.
 
 ---
 
