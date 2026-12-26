@@ -96,7 +96,7 @@ class WebCalendar
      * - litcal: array of liturgical event objects
      * - settings: object/array with calendar settings (year, epiphany, ascension, etc.)
      * - metadata: stdClass with calendar metadata
-     * - messages: array of strings with any messages from the API
+     * - messages: the messages from the API (objects since API v6, strings before it), read as `Models\CalendarMessage`
      *
      * @param \stdClass|array<string,mixed> $LiturgicalCalendar A stdClass or associative array containing the Liturgical Calendar data.
      *

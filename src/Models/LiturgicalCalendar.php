@@ -28,13 +28,14 @@ class LiturgicalCalendar
      * @param LiturgicalEvent[] $litcal The array of liturgical events
      * @param LiturgicalCalendarSettings $settings The calendar settings
      * @param \stdClass $metadata The metadata about the calendar
-     * @param string[] $messages Any messages from the API
+     * @param CalendarMessage[] $messages Any messages from the API
      */
     public function __construct(
         /** @var LiturgicalEvent[] */
         public readonly array $litcal,
         public readonly LiturgicalCalendarSettings $settings,
         public readonly \stdClass $metadata,
+        /** @var CalendarMessage[] */
         public readonly array $messages
     ) {
     }
@@ -72,9 +73,11 @@ class LiturgicalCalendar
             ? $metadataData
             : (object) $metadataData;
 
-        /** @var string[] $messagesData */
         $messagesData = property_exists($data, 'messages') ? $data->messages : [];
-        $messages     = is_array($messagesData) ? $messagesData : (array) $messagesData;
+        $messages     = array_map(
+            CalendarMessage::fromApi(...),
+            array_values(is_array($messagesData) ? $messagesData : (array) $messagesData)
+        );
 
         return new self(
             litcal: $liturgicalEvents,
@@ -136,7 +139,7 @@ class LiturgicalCalendar
      *     litcal: array<int|string,mixed>,
      *     settings: array<string,mixed>,
      *     metadata: \stdClass,
-     *     messages: string[]
+     *     messages: list<array{text: string, kind?: string, date?: string, event_keys: list<string>}>
      * }
      */
     public function toArray(): array
@@ -154,7 +157,7 @@ class LiturgicalCalendar
             'litcal'   => $litcalArray,
             'settings' => $this->settings->toArray(),
             'metadata' => $this->metadata,
-            'messages' => $this->messages
+            'messages' => array_map(static fn (CalendarMessage $message): array => $message->toArray(), array_values($this->messages))
         ];
     }
 }
