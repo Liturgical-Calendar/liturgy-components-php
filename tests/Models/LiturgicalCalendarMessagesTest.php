@@ -74,6 +74,16 @@ final class LiturgicalCalendarMessagesTest extends TestCase
         ], $messages);
     }
 
+    public function testTheConstructorReadsStringMessagesToo(): void
+    {
+        $settings = self::calendar([])->settings;
+        $calendar = new LiturgicalCalendar([], $settings, new \stdClass(), ['Some message', new CalendarMessage('Kept.', 'info')]);
+
+        $this->assertSame('Some message', $calendar->messages[0]->text);
+        $this->assertSame('info', $calendar->messages[1]->kind);
+        $this->assertSame([['text' => 'Some message', 'event_keys' => []], ['text' => 'Kept.', 'kind' => 'info', 'event_keys' => []]], $calendar->toArray()['messages']);
+    }
+
     public function testRejectsAMessageWithoutText(): void
     {
         $this->expectException(\InvalidArgumentException::class);
