@@ -5,6 +5,7 @@ This guide helps you upgrade to use the new PSR-compliant HTTP client features i
 ## Table of Contents
 
 - [Overview](#overview)
+- [Calendar messages (API v6)](#calendar-messages-api-v6)
 - [What's new in v4.3.0](#whats-new-in-v430)
 - [What's new in v4.2.0](#whats-new-in-v420)
 - [What's new in v4.1.0](#whats-new-in-v410)
@@ -38,6 +39,21 @@ continued to work without modification. **v4.0.0 is the first release that chang
 [What's new in v4.3.0](#whats-new-in-v430), [What's new in v4.2.0](#whats-new-in-v420) and [What's new in v4.1.0](#whats-new-in-v410).
 
 ---
+
+## Calendar messages (API v6)
+
+From API v6 each item of a `/calendar` response's `messages` is an object, `{text, kind, date?, event_keys}`, rather than a
+string (LiturgicalCalendarAPI#1303). `Models\LiturgicalCalendar::$messages` is now a list of `Models\CalendarMessage`, whatever
+API it reads:
+
+- `text`: the translated message, which may contain HTML;
+- `kind`: what it reports (`moved`, `suppressed`, `coinciding`, ...), or `null` for a string from an earlier API;
+- `date`: the day it is about (RFC 3339), or `null`;
+- `eventKeys`: the celebrations it is about, the one it is about first.
+
+A `CalendarMessage` converts to its text, so `echo $message` and string concatenation keep working; code that tested
+`is_string()` on a message, or passed one where a `string` is typed, reads `$message->text` instead.
+`LiturgicalCalendar::toArray()` gives each message in the API's v6 shape.
 
 ## What's new in v4.3.0
 

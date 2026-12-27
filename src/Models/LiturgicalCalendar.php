@@ -28,16 +28,25 @@ class LiturgicalCalendar
      * @param LiturgicalEvent[] $litcal The array of liturgical events
      * @param LiturgicalCalendarSettings $settings The calendar settings
      * @param \stdClass $metadata The metadata about the calendar
-     * @param string[] $messages Any messages from the API
+     * @param array<mixed> $messages Any messages from the API:
+     *     `CalendarMessage`s, or messages as the API sends them (v6 objects, or pre-v6 strings), read with
+     *     `CalendarMessage::fromApi()`, which rejects anything else
      */
     public function __construct(
         /** @var LiturgicalEvent[] */
         public readonly array $litcal,
         public readonly LiturgicalCalendarSettings $settings,
         public readonly \stdClass $metadata,
-        public readonly array $messages
+        array $messages
     ) {
+        $this->messages = array_map(
+            static fn (mixed $message): CalendarMessage => $message instanceof CalendarMessage ? $message : CalendarMessage::fromApi($message),
+            array_values($messages)
+        );
     }
+
+    /** @var list<CalendarMessage> Any messages from the API */
+    public readonly array $messages;
 
     /**
      * Create an instance from an associative array or object
@@ -72,7 +81,6 @@ class LiturgicalCalendar
             ? $metadataData
             : (object) $metadataData;
 
-        /** @var string[] $messagesData */
         $messagesData = property_exists($data, 'messages') ? $data->messages : [];
         $messages     = is_array($messagesData) ? $messagesData : (array) $messagesData;
 
@@ -136,7 +144,7 @@ class LiturgicalCalendar
      *     litcal: array<int|string,mixed>,
      *     settings: array<string,mixed>,
      *     metadata: \stdClass,
-     *     messages: string[]
+     *     messages: list<array{text: string, kind?: string, date?: string, event_keys: list<string>}>
      * }
      */
     public function toArray(): array
@@ -154,7 +162,7 @@ class LiturgicalCalendar
             'litcal'   => $litcalArray,
             'settings' => $this->settings->toArray(),
             'metadata' => $this->metadata,
-            'messages' => $this->messages
+            'messages' => array_map(static fn (CalendarMessage $message): array => $message->toArray(), $this->messages)
         ];
     }
 }
