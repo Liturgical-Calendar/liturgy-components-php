@@ -5,7 +5,7 @@ This guide helps you upgrade to use the new PSR-compliant HTTP client features i
 ## Table of Contents
 
 - [Overview](#overview)
-- [Calendar messages (API v6)](#calendar-messages-api-v6)
+- [What's new in v4.4.0](#whats-new-in-v440)
 - [What's new in v4.3.0](#whats-new-in-v430)
 - [What's new in v4.2.0](#whats-new-in-v420)
 - [What's new in v4.1.0](#whats-new-in-v410)
@@ -35,12 +35,16 @@ The library now implements **PSR-7** (HTTP Messages), **PSR-17** (HTTP Factories
 
 **Good News:** Up to and including 3.x, all changes were **100% backward compatible** — existing code
 continued to work without modification. **v4.0.0 is the first release that changes rendered output**; see
-[Breaking Changes](#breaking-changes) below. For v4.1.0 to v4.3.0, which are additive and corrective, see
-[What's new in v4.3.0](#whats-new-in-v430), [What's new in v4.2.0](#whats-new-in-v420) and [What's new in v4.1.0](#whats-new-in-v410).
+[Breaking Changes](#breaking-changes) below. For v4.1.0 to v4.4.0, which are mostly additive and corrective, see
+[What's new in v4.4.0](#whats-new-in-v440), [What's new in v4.3.0](#whats-new-in-v430), [What's new in v4.2.0](#whats-new-in-v420) and [What's new in v4.1.0](#whats-new-in-v410).
+One v4.4.0 change touches existing code: a calendar message is now a `CalendarMessage` rather than a string, so code
+that tested `is_string()` on one reads `->text` instead (see [What's new in v4.4.0](#whats-new-in-v440)).
 
 ---
 
-## Calendar messages (API v6)
+## What's new in v4.4.0
+
+A small compatibility update: the library reads calendar messages in the shape the API sends from v6.
 
 From API v6 each item of a `/calendar` response's `messages` is an object, `{text, kind, date?, event_keys}`, rather than a
 string (LiturgicalCalendarAPI#1303). `Models\LiturgicalCalendar::$messages` is now a list of `Models\CalendarMessage`, whatever
