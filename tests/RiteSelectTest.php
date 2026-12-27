@@ -259,7 +259,7 @@ final class RiteSelectTest extends TestCase
         // genuine environmental case: no Italian locale on the machine.
         $direct = ScopedLocale::within(LC_MESSAGES, 'it', static fn(): string => dgettext('rite', 'Roman Rite'));
 
-        if (PoCatalog::translation('rite', 'it', 'Roman Rite') !== $direct) {
+        if ('Roman Rite' === $direct) {
             $this->markTestSkipped(sprintf(
                 'Cannot translate into Italian here (dgettext=%s, catalog present=%s), '
                     . 'so translated output is not assertable.',
@@ -267,6 +267,14 @@ final class RiteSelectTest extends TestCase
                 var_export(file_exists(dirname(__DIR__) . '/src/i18n/it/LC_MESSAGES/rite.mo'), true)
             ));
         }
+
+        // Italian resolves, so the compiled catalog must say what the .po says:
+        // a .po edited without its .mo is a failure, not a missing locale.
+        $this->assertSame(
+            PoCatalog::translation('rite', 'it', 'Roman Rite'),
+            $direct,
+            'rite.mo is out of step with rite.po: recompile it'
+        );
     }
 
     /**

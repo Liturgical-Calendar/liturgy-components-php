@@ -163,9 +163,17 @@ final class CalendarSelectRiteTest extends TestCase
         // so probing without it skipped on a condition no longer true.
         $direct = ScopedLocale::within(LC_MESSAGES, 'it', static fn(): string => dgettext('rite', 'Roman Rite'));
 
-        if (PoCatalog::translation('rite', 'it', 'Roman Rite') !== $direct) {
+        if ('Roman Rite' === $direct) {
             $this->markTestSkipped('No Italian locale installed; cannot assert translated output.');
         }
+
+        // Italian resolves, so the compiled catalog must say what the .po says:
+        // a .po edited without its .mo is a failure, not a missing locale.
+        $this->assertSame(
+            PoCatalog::translation('rite', 'it', 'Roman Rite'),
+            $direct,
+            'rite.mo is out of step with rite.po: recompile it'
+        );
 
         $html = ( new CalendarSelect(['locale' => 'it', 'allowNull' => true]) )->getSelect();
 
