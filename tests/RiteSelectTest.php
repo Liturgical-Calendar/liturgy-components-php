@@ -7,6 +7,7 @@ use LiturgicalCalendar\Components\Locale\ScopedLocale;
 use LiturgicalCalendar\Components\RiteSelect;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use LiturgicalCalendar\Components\Tests\Support\PoCatalog;
 use PHPUnit\Framework\TestCase;
 
 final class RiteSelectTest extends TestCase
@@ -146,9 +147,9 @@ final class RiteSelectTest extends TestCase
         // returned Italian correctly, so when it fails the interesting question
         // is what the catalog resolves to inside *this* process, not whether the
         // environment can translate at all.
-        $this->assertStringContainsString('>Rito Romano</option>', $html, $this->catalogDiagnostics());
-        $this->assertStringContainsString('>Rito Ambrosiano</option>', $html);
-        $this->assertStringContainsString('>Seleziona un rito</label>', $html);
+        $this->assertStringContainsString('>' . PoCatalog::translation('rite', 'it', 'Roman Rite') . '</option>', $html, $this->catalogDiagnostics());
+        $this->assertStringContainsString('>' . PoCatalog::translation('rite', 'it', 'Ambrosian Rite') . '</option>', $html);
+        $this->assertStringContainsString('>' . PoCatalog::translation('rite', 'it', 'Select a rite') . '</label>', $html);
     }
 
     public function testRestoresTheProcessMessagesLocaleAfterRendering(): void
@@ -258,7 +259,7 @@ final class RiteSelectTest extends TestCase
         // genuine environmental case: no Italian locale on the machine.
         $direct = ScopedLocale::within(LC_MESSAGES, 'it', static fn(): string => dgettext('rite', 'Roman Rite'));
 
-        if ('Rito Romano' !== $direct) {
+        if (PoCatalog::translation('rite', 'it', 'Roman Rite') !== $direct) {
             $this->markTestSkipped(sprintf(
                 'Cannot translate into Italian here (dgettext=%s, catalog present=%s), '
                     . 'so translated output is not assertable.',

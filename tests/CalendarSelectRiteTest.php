@@ -9,6 +9,7 @@ use LiturgicalCalendar\Components\Metadata\MetadataProvider;
 use LiturgicalCalendar\Components\Rite;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use LiturgicalCalendar\Components\Tests\Support\PoCatalog;
 use PHPUnit\Framework\TestCase;
 
 final class CalendarSelectRiteTest extends TestCase
@@ -162,13 +163,13 @@ final class CalendarSelectRiteTest extends TestCase
         // so probing without it skipped on a condition no longer true.
         $direct = ScopedLocale::within(LC_MESSAGES, 'it', static fn(): string => dgettext('rite', 'Roman Rite'));
 
-        if ('Rito Romano' !== $direct) {
+        if (PoCatalog::translation('rite', 'it', 'Roman Rite') !== $direct) {
             $this->markTestSkipped('No Italian locale installed; cannot assert translated output.');
         }
 
         $html = ( new CalendarSelect(['locale' => 'it', 'allowNull' => true]) )->getSelect();
 
-        $this->assertStringContainsString('>Calendario Romano Generale</option>', $html);
+        $this->assertStringContainsString('>' . PoCatalog::translation('rite', 'it', 'General Roman Calendar') . '</option>', $html);
     }
 
     public function testNoNationalTierUnderARiteThatHasNone(): void
