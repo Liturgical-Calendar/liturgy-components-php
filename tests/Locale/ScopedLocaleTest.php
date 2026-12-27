@@ -4,6 +4,7 @@ namespace LiturgicalCalendar\Components\Tests\Locale;
 
 use LiturgicalCalendar\Components\Locale\LocaleResolver;
 use LiturgicalCalendar\Components\Locale\ScopedLocale;
+use LiturgicalCalendar\Components\Tests\Support\PoCatalog;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -71,7 +72,7 @@ class ScopedLocaleTest extends TestCase
 
         putenv('LANGUAGE');
         $this->assertSame(
-            'Rito Romano',
+            PoCatalog::translation('rite', 'it', 'Roman Rite'),
             $translated,
             'LANGUAGE outranks LC_MESSAGES, so it has to be set too or nothing translates'
         );
@@ -167,7 +168,7 @@ class ScopedLocaleTest extends TestCase
         }
         putenv('LANGUAGE');
 
-        $this->assertSame('Rito Romano', $translated, 'pinLanguage must override a hostile inherited LANGUAGE');
+        $this->assertSame(PoCatalog::translation('rite', 'it', 'Roman Rite'), $translated, 'pinLanguage must override a hostile inherited LANGUAGE');
     }
 
     public function testPinLanguageFallsBackToTheRequestLocaleWhenSetlocaleFailed(): void
